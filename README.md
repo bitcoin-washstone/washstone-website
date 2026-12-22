@@ -28,7 +28,7 @@ the URL to force a theme.
 ## Deploying
 
 `.github/workflows/pages.yml` runs `python3 build.py` on every push to
-`master` and publishes `_site/` to GitHub Pages. In the repository's
+`default` and publishes `_site/` to GitHub Pages. In the repository's
 Settings -> Pages, Source must be set to "GitHub Actions".
 
 ## Fonts
