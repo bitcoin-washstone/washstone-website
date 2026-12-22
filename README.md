@@ -36,3 +36,9 @@ Settings -> Pages, Source must be set to "GitHub Actions".
 Body text is Roboto (regular, with bold for headings; Latin subset), served
 from `static/fonts/` under the SIL Open Font License. The `@font-face` rules are
 in `template.html`.
+
+## License
+
+Released into the public domain under the [Unlicense](LICENSE): use it however you want.
+This covers the site content, the logo and `make_logo.py`. The page layout is derived
+from the Hashstone site's structure; fonts keep their own license (Roboto, SIL OFL).
