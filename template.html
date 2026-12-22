@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<!-- {{notice}} -->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="preload" href="fonts/Roboto-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Washstone: canary wallets for an early ECC-break warning</title>
+        <meta name="description" content="Washstone is a proposal to add deliberately weak secp160k1 and secp192k1 canary wallets to Bitcoin, giving an early on-chain warning of an ECC break.">
+        <meta name="keywords" content="Bitcoin, Washstone, canary, secp160k1, secp192k1, ECC, post-quantum, secp256k1, bounty">
+        <meta name="author" content="Washstone contributors">
+        <link rel="canonical" href="https://washstone.org/">
+        <meta name="theme-color" id="themeColor" content="#2a0f14">
+
+        <!-- Icons: the SVG follows the browser's light/dark setting; the rest are
+             fallbacks for browsers and home screens that need bitmaps. -->
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://washstone.org/">
+        <meta property="og:site_name" content="Washstone">
+        <meta property="og:locale" content="en_US">
+        <meta property="og:title" content="Washstone: canary wallets for Bitcoin">
+        <meta property="og:description" content="{{subtitle}}">
+
+        <!-- Twitter / X -->
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="Washstone: canary wallets for Bitcoin">
+        <meta name="twitter:description" content="{{subtitle}}">
+
+        <script>
+        // Theme follows the reader's local clock: light during the day, dark at
+        // night. The toggle on the page overrides the clock for the rest of the
+        // visit. Append ?theme=light or ?theme=dark to force one for previewing.
+        (function() {
+            var DAY_START = 7;   // 07:00 local
+            var DAY_END = 16;    // 16:00 local
+            var KEY = 'washstone-theme';
+            var root = document.documentElement;
+            var forced = new URLSearchParams(location.search).get('theme');
+
+            function valid(theme) {
+                return theme === 'light' || theme === 'dark';
+            }
+
+            function chosen() {
+                try { return sessionStorage.getItem(KEY); } catch (e) { return null; }
+            }
+
+            function apply() {
+                var hour = new Date().getHours();
+                var theme = hour >= DAY_START && hour < DAY_END ? 'light' : 'dark';
+                if (valid(chosen())) theme = chosen();
+                if (valid(forced)) theme = forced;
+                root.dataset.theme = theme;
+                document.getElementById('themeColor').content = theme === 'dark' ? '#2a0f14' : '#fbf6ea';
+            }
+
+            apply();
+            setInterval(apply, 60 * 1000);
+
+            document.addEventListener('DOMContentLoaded', function() {
+                var toggle = document.getElementById('themeToggle');
+                toggle.hidden = false;
+                toggle.addEventListener('click', function() {
+                    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                    forced = next;
+                    try { sessionStorage.setItem(KEY, next); } catch (e) {}
+                    apply();
+                });
+            });
+        })();
+        </script>
+    </head>
+
+    <body>
+        <div class="topline">
+            <div class="mark"></div>
+            <div class="topright">
+                <nav class="repos" aria-label="Project links">
+                    <a href="https://github.com/bitcoin-washstone">github</a>
+                    <a href="https://github.com/bitcoin-washstone/bitcoin">bitcoin</a>
+                    <a href="https://github.com/bitcoin-washstone/bips">bips</a>
+                </nav>
+                <button id="themeToggle" class="theme-toggle" type="button" hidden aria-label="Switch between day and night theme" title="Switch day / night"></button>
+            </div>
+        </div>
+
+        <header class="masthead">
+            <img class="logo" src="logo.svg" alt="Washstone logo: a golden hash sign crossed by a wave">
+            <div class="titles">
+                <h1>Washstone</h1>
+                <p class="subtitle">{{subtitle}}</p>
+            </div>
+        </header>
+
+{{content}}
+
+        <footer class="colophon">
+            <div class="mark end"></div>
+            <div class="footer-meta">
+                <div class="date">Last updated: {{updated}}</div>
+                <div class="credit">Logo by <a href="https://x.com/longwayup_">@longwayup_</a></div>
+            </div>
+        </footer>
+
+<style>
+/* The script in <head> sets data-theme from the local time of day. Without
+   JavaScript the page falls back to the system colour-scheme preference. */
+:root {
+    color-scheme: light;
+    --bg: #fbf6ea;
+    --fg: #3a1218;
+    --dim: #85655a;
+    --text: #3a1218;
+    --head: #8c1d2c;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #2a0f14;
+    --fg: #fdf3dc;
+    --dim: #c9a27a;
+    --text: #f0e0c4;
+    --head: #f2c230;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --bg: #2a0f14;
+        --fg: #fdf3dc;
+        --dim: #c9a27a;
+        --text: #f0e0c4;
+        --head: #f2c230;
+    }
+}
+
+/* Body font: Roboto regular, bold for headings, served from static/fonts
+   (Latin subset) so every platform renders the same face. */
+@font-face {
+    font-family: "Roboto";
+    src: url("fonts/Roboto-400-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Roboto";
+    src: url("fonts/Roboto-700-latin.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: "Roboto",Helvetica,Arial,sans-serif;
+    font-size: 100%;
+    line-height: 150%;
+    margin: 3em auto;
+    background-color: var(--bg);
+    color: var(--text);
+    width: 600px;
+    padding-top: 40px;
+}
+
+span.code {
+    font-family: monospace;
+}
+
+div.date,
+div.credit {
+    color: var(--dim);
+    font-family: monospace;
+    font-size: 80%;
+}
+
+div.footer-meta {
+    text-align: right;
+    line-height: 1.15;
+}
+
+div.credit {
+    margin-top: 0;
+}
+
+/* Closing line: the mirrored mark on the left, the date on the right. */
+footer.colophon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6.5em;
+}
+
+footer.colophon div.mark {
+    margin: 0;
+}
+
+/* Sections: a heading the size of body text with a small dither square
+   hanging in the left margin, and extra space above. */
+section {
+    margin-top: 3.5em;
+}
+
+section h2 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--head);
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    margin-bottom: 2em;
+}
+
+/* A 1px dotted line from the heading toward the right edge, ending in a
+   checker square like the one on the left. Both are mask layers: the dots
+   are clipped to the content box, the square sits in the right padding. */
+section h2::after {
+    content: "";
+    flex: 1;
+    height: 8px;
+    padding-right: 14px;
+    background-color: var(--dim);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222%22%20height%3D%221%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%228%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222%22%20height%3D%221%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%228%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    -webkit-mask-repeat: repeat-x, no-repeat;
+    mask-repeat: repeat-x, no-repeat;
+    -webkit-mask-position: 0 4px, right center;
+    mask-position: 0 4px, right center;
+    -webkit-mask-origin: content-box, border-box;
+    mask-origin: content-box, border-box;
+    -webkit-mask-clip: content-box, border-box;
+    mask-clip: content-box, border-box;
+}
+
+section h2::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 0.5em;
+    width: 8px;
+    height: 8px;
+    background-color: var(--head);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%224%22%20height%3D%224%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%224%22%20height%3D%224%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+}
+
+section h2 + p {
+    margin-top: 0.6em;
+}
+
+/* Subsections: same type as section headings, in the dim grey, no mark. */
+section h3 {
+    color: var(--dim);
+    font-size: 100%;
+    font-weight: bold;
+    line-height: inherit;
+    margin: 2em 0 0;
+}
+
+section h3 + p {
+    margin-top: 0.3em;
+}
+
+/* Title block: the logo sits left of the title and subtitle, which stay tight
+   together; the block is set off from the body copy by extra space. */
+header.masthead {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 5.5em;
+}
+
+/* Logo: the gold Washstone mark. */
+img.logo {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: auto;
+}
+
+header.masthead h1 {
+    color: var(--fg);
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+}
+
+p.subtitle {
+    margin: 0.15em 0 0;
+    color: var(--dim);
+}
+
+a {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.22em;
+    color: inherit;
+}
+
+a:hover {
+    background-color: var(--fg);
+    color: var(--bg);
+    text-decoration: none;
+}
+
+/* Top-level numbered lists get a little air between items. */
+section > ol > li + li {
+    margin-top: 0.6em;
+}
+
+div.sigs ul {
+    list-style: none;
+    padding-left: 20px;
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+    body {
+        margin: 0.5em;
+        padding: 1em;
+        margin-top: 3em;
+        margin-bottom: 3em;
+        padding-top: 10px;
+        width: 88%;
+    }
+
+    div.sigs ul {
+        grid-template-columns: 1fr;
+        padding-left: 10px;
+    }
+
+    section h2::before {
+        left: -14px;
+    }
+}
+
+div.sigs {
+    margin-top: 40px;
+}
+
+p {
+    margin-top: 1.5em;
+}
+
+/* Dither mark: three 8px squares stepping solid, 50%, 25%. The mask is an
+   inline SVG so the mark takes the theme's foreground colour. */
+/* Top line: the opening mark on the left; the explorer link, repo links and
+   the theme toggle on the right. */
+div.topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4.9em;
+}
+
+div.topright {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+/* Small links to the block explorer, the GitHub org and its repos, beside
+   the theme toggle. */
+nav.repos {
+    display: flex;
+    gap: 16px;
+    color: var(--dim);
+    font-family: monospace;
+    font-size: 80%;
+    line-height: 1;
+}
+
+nav.repos a {
+    text-decoration: none;
+}
+
+/* The explorer is the one live service: full-strength text, set off from the
+   repo links by a dotted rule. */
+nav.repos a.explorer {
+    color: var(--fg);
+    padding-right: 16px;
+    border-right: 1px dotted var(--dim);
+}
+
+/* Hover underlines the link instead of inverting it like body links. */
+nav.repos a:hover {
+    background-color: transparent;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.35em;
+}
+
+/* Four links, the mark and the toggle must fit a 320px screen. Placed after
+   the rules it overrides. */
+@media (max-width: 600px) {
+    div.topright {
+        gap: 14px;
+    }
+
+    nav.repos {
+        gap: 10px;
+    }
+
+    nav.repos a.explorer {
+        padding-right: 10px;
+    }
+}
+
+/* A 10px half-filled square; the padding only enlarges the click target. */
+button.theme-toggle {
+    padding: 8px;
+    margin: -8px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--dim);
+}
+
+button.theme-toggle::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 1px solid currentColor;
+    background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+
+button.theme-toggle:hover {
+    color: var(--fg);
+}
+
+button.theme-toggle:focus-visible {
+    outline: 1px dotted var(--fg);
+}
+
+div.mark {
+    width: 24px;
+    height: 8px;
+    background-color: var(--fg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+div.mark.end { transform: scaleX(-1); }
+</style>
+
+    </body>
+</html>
