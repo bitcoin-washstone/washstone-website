@@ -63,8 +63,8 @@ therefore spendable by anyone today, which is why this is a consensus proposal.
 ## Roadmap
 
 - Develop initial implementation and any accompanying BIPs
-    - BIPs: [`bitcoin-washstone/bips`](https://github.com/bitcoin-washstone/bips)
-    - Implementation: [`bitcoin-washstone/bitcoin`](https://github.com/bitcoin-washstone/bitcoin)
+    - BIPs: [`bitcoin-washstone/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-washstone:bips:secp160k1-secp192k1)
+    - Implementation: [`bitcoin-washstone/bitcoin`](https://github.com/bitcoin-washstone/bitcoin/tree/secp160k1-secp192k1)
 - Test comprehensively (test vectors, signet with live canaries and bounties)
 - Wait for more information / community consensus
 
@@ -136,10 +136,16 @@ it, since personal canaries on these curves need the fork regardless.
 Code and documentation artifacts are currently in flux. Nothing below is deployed to
 mainnet.
 
-- [`bitcoin-washstone/bitcoin`](https://github.com/bitcoin-washstone/bitcoin):
+- [`bitcoin-washstone/bitcoin`](https://github.com/bitcoin-washstone/bitcoin/tree/secp160k1-secp192k1):
   the implementation, a branch of Bitcoin Core
-- [`bitcoin-washstone/bips`](https://github.com/bitcoin-washstone/bips): draft BIPs
-- [SEC 2](https://www.secg.org/sec2-v2.pdf): the `secp160k1` and `secp192k1` parameters
+- [`bitcoin-washstone/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-washstone:bips:secp160k1-secp192k1):
+  draft BIPs (what differs from upstream)
+    - [`bip-washstone-schnorr`](https://github.com/bitcoin-washstone/bips/blob/secp160k1-secp192k1/bip-washstone-schnorr.md): Schnorr
+      signatures over secp160k1 and secp192k1, with test vectors
+    - [`bip-washstone-tapscript`](https://github.com/bitcoin-washstone/bips/blob/secp160k1-secp192k1/bip-washstone-tapscript.md): canary keys in
+      tapscript, validation weight and the bounty keys
+- SEC 2 ([v2.0](https://www.secg.org/sec2-v2.pdf) for `secp192k1`, [v1.0](https://www.secg.org/SEC2-Ver-1.0.pdf)
+  for `secp160k1`, which v2.0 dropped): the curve parameters
 - [BIP-360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki): P2MR, which
   canary leaves compose with
 - [Hashstone](https://hashstone.org): the proposal this one mirrors
